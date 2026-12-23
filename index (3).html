@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrendPredict AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --navy:#17324d; --blue:#246b9a; --blue-dark:#174d75; --bg:#f5f8fc;
+      --white:#fff; --text:#1e293b; --muted:#64748b; --border:#dce5ee;
+      --soft:#edf4fa; --green:#13865a; --red:#b54747; --amber:#a96812;
+      --shadow:0 8px 24px rgba(26,54,83,.06);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;font-size:14px;line-height:1.55}
+    button,input,select{font:inherit}
+    a{color:inherit;text-decoration:none}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+    .top-inner{max-width:1180px;margin:auto;padding:0 22px;min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{font-size:19px;font-weight:700;color:var(--navy);white-space:nowrap}
+    .nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+    .nav a{font-size:12px;color:var(--muted);font-weight:600}
+    .nav a:hover{color:var(--blue)}
+    .page{max-width:1180px;margin:0 auto;padding:28px 22px 56px}
+    .section{scroll-margin-top:88px;margin:0 0 34px}
+    .hero,.panel,.metric,.status-card{background:var(--white);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+    .hero{padding:38px 42px}
+    .eyebrow{display:inline-block;padding:5px 10px;border-radius:20px;background:var(--soft);color:var(--blue-dark);font-size:11px;font-weight:700;margin-bottom:13px}
+    h1{font-size:32px;line-height:1.2;color:var(--navy);margin:0 0 10px}
+    h2{font-size:21px;color:var(--navy);margin:0 0 5px}
+    h3{font-size:14px;color:var(--navy);margin:0 0 12px}
+    p{margin:0;color:var(--muted)}
+    .hero p{max-width:760px;font-size:15px}
+    .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+    .btn{border:0;background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn:hover{background:var(--blue-dark)}
+    .btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--border)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+    .section-head p{font-size:13px}
+    .panel{padding:20px;margin-bottom:14px}
+    .grid{display:grid;gap:14px}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metric{padding:17px}
+    .metric .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+    .metric .value{font-size:23px;font-weight:700;color:var(--navy);margin-top:8px}
+    .metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
+    .upload-box{border:1.5px dashed #a9bfd2;background:#f8fbfe;border-radius:12px;padding:25px;text-align:center}
+    .upload-box input{display:block;max-width:100%;margin:12px auto}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:var(--muted);font-weight:700}
+    select,input[type="file"]{padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .toolbar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    .toolbar .field{min-width:190px}
+    .status{font-size:12px;padding:9px 12px;border-radius:8px;background:var(--soft);color:var(--blue-dark);margin:10px 0}
+    .status.error{background:#fff0f0;color:var(--red)}
+    .status.success{background:#eefaf4;color:var(--green)}
+    .status:empty{display:none}
+    .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px}
+    table{width:100%;border-collapse:collapse;min-width:520px;background:#fff}
+    th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);font-size:12px}
+    th{background:#f3f7fb;color:#52677a;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+    tr:last-child td{border-bottom:0}
+    .muted{color:var(--muted);font-size:12px}
+    .chart-box{height:300px;position:relative}
+    .pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#edf4fa;color:#365b79;font-size:11px;font-weight:700}
+    .pill.up{background:#eaf7ef;color:var(--green)}
+    .pill.down{background:#fff0f0;color:var(--red)}
+    .pill.stable{background:#f1f4f7;color:#627184}
+    .empty{padding:32px 12px;text-align:center;color:var(--muted);font-size:13px}
+    .small-note{font-size:11px;color:var(--muted);margin-top:9px}
+    .footer{text-align:center;color:var(--muted);font-size:11px;padding:22px;border-top:1px solid var(--border);background:#fff}
+    .loading{display:none;margin-left:4px;font-size:12px;color:var(--muted)}
+    .loading.show{display:inline}
+    @media(max-width:900px){.nav{gap:10px}.nav a{font-size:11px}.top-inner{align-items:flex-start;padding-top:12px;padding-bottom:12px;flex-direction:column}.grid.three{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}.hero{padding:28px 23px}}
+    @media(max-width:560px){.page{padding:18px 13px 40px}.nav{overflow-x:auto;flex-wrap:nowrap;width:100%;padding-bottom:4px}.nav a{white-space:nowrap}.hero h1{font-size:27px}.section-head{align-items:flex-start;flex-direction:column}.toolbar .field{width:100%}.toolbar select{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="#home">TrendPredict AI</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#upload">Dataset Upload</a>
+        <a href="#preprocessing">Preprocessing</a>
+        <a href="#analysis">Trend Analysis</a>
+        <a href="#prediction">Prediction</a>
+        <a href="#evaluation">Evaluation</a>
+        <a href="#report">Report</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="section" id="home">
+      <div class="hero">
+        <span class="eyebrow">Artificial Intelligence Internship Project · BASIXERA TECH</span>
+        <h1>TrendPredict AI</h1>
+        <h2>AI-Based Technology Trend &amp; Demand Prediction System</h2>
+        <p>Analyse historical technology-related data, identify changing trends and estimate future values using transparent forecasting methods.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#upload">Start Analysis →</a>
+          <a class="btn secondary" href="#report">View Insights &amp; Report</a>
+        </div>
+        <p class="small-note">Forecasts are estimates based on the uploaded dataset, not guaranteed future demand.</p>
+      </div>
+    </section>
+
+    <section class="section" id="upload">
+      <div class="section-head">
+        <div><h2>1. Dataset Upload</h2><p>Upload a historical technology dataset in CSV format.</p></div>
+      </div>
+      <div class="panel">
+        <div class="upload-box">
+          <h3>Select CSV Dataset</h3>
+          <p>Required columns: Date, Category, Demand Index. Optional: Volume or Mentions.</p>
+          <input id="csvFileInput" type="file" accept=".csv,text/csv">
+          <div class="row" style="justify-content:center">
+            <button class="btn" id="uploadBtn" type="button">Upload Dataset</button>
+            <span class="loading" id="uploadLoading">Uploading and validating…</span>
+          </div>
+          <p class="small-note" id="selectedFileName">No file selected.</p>
+        </div>
+      </div>
+      <div class="grid three">
+        <div class="metric"><div class="label">Total Records</div><div class="value" id="totalRecords">—</div><div class="hint">Rows in uploaded CSV</div></div>
+        <div class="metric"><div class="label">Date Range</div><div class="value" id="dateRange" style="font-size:16px">—</div><div class="hint">Observation period</div></div>
+        <div class="metric"><div class="label">Technology Categories</div><div class="value" id="categoryCount">—</div><div class="hint" id="categoryNames">Waiting for dataset</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Dataset Preview</h3>
+        <div class="table-wrap" id="rawPreview"><div class="empty">Upload a CSV file to view its records.</div></div>
+      </div>
+      <div class="status" id="uploadStatus" role="status"></div>
+    </section>
+
+    <section class="section" id="preprocessing">
+      <div class="section-head">
+        <div><h2>2. Data Preprocessing</h2><p>Check missing values, duplicates and inconsistent records.</p></div>
+        <button class="btn" id="cleanBtn" type="button" disabled>Clean Dataset</button>
+      </div>
+      <div class="grid three">
+        <div class="metric"><div class="label">Missing Cells</div><div class="value" id="missingCount">—</div><div class="hint">Detected during validation</div></div>
+        <div class="metric"><div class="label">Duplicates Removed</div><div class="value" id="duplicateCount">—</div><div class="hint">Exact duplicate records</div></div>
+        <div class="metric"><div class="label">Rows Cleaned</div><div class="value" id="cleanedCount">—</div><div class="hint">Valid rows remaining</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Cleaned Dataset Preview</h3>
+        <div class="table-wrap" id="cleanPreview"><div class="empty">Upload a dataset, then click Clean Dataset.</div></div>
+      </div>
+      <div class="status" id="cleanStatus" role="status"></div>
+    </section>
+
+    <section class="section" id="analysis">
+      <div class="section-head">
+        <div><h2>3. Technology Trend Analysis</h2><p>View historical monthly averages and trend direction by category.</p></div>
+        <button class="btn" id="analyseBtn" type="button" disabled>Analyse Trends</button>
+      </div>
+      <div class="panel">
+        <div class="toolbar" style="margin-bottom:14px">
+          <div class="field"><label for="trendCategory">Technology Category</label><select id="trendCategory" disabled><option>Select after analysis</option></select></div>
+        </div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Trend Classification</h3>
+        <div class="table-wrap" id="trendTable"><div class="empty">Trend results will appear after analysis.</div></div>
+      </div>
+      <div class="status" id="analysisStatus" role="status"></div>
+    </section>
+
+    <section class="section" id="prediction">
+      <div class="section-head">
+        <div><h2>4. Future Trend Prediction</h2><p>Forecast future monthly values for a selected category.</p></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <div class="field"><label for="forecastCategory">Technology Category</label><select id="forecastCategory" disabled><option>Select after analysis</option></select></div>
+          <div class="field"><label for="forecastHorizon">Forecast Period</label>
+            <select id="forecastHorizon"><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select>
+          </div>
+          <button class="btn" id="forecastBtn" type="button" disabled>Run Forecast</button>
+          <span class="loading" id="forecastLoading">Calculating…</span>
+        </div>
+        <div class="chart-box" style="margin-top:18px"><canvas id="forecastChart"></canvas></div>
+        <p class="small-note">Solid line: historical actual values. Dashed line: predicted values.</p>
+        <div class="table-wrap" id="forecastTable" style="margin-top:14px"><div class="empty">Forecast values will appear here.</div></div>
+      </div>
+      <div class="status" id="forecastStatus" role="status"></div>
+    </section>
+
+    <section class="section" id="evaluation">
+      <div class="section-head">
+        <div><h2>5. Model Evaluation</h2><p>Compare a naive baseline with a linear regression trend model using a chronological holdout.</p></div>
+      </div>
+      <div class="grid two">
+        <div class="metric"><div class="label">Baseline Model · MAE / RMSE</div><div class="value" id="baselineMetrics">—</div><div class="hint">Last observed training value</div></div>
+        <div class="metric"><div class="label">Linear Regression · MAE / RMSE</div><div class="value" id="regressionMetrics">—</div><div class="hint">Trend fitted on training observations</div></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>Model Comparison</h3>
+        <p id="bestModel" class="muted">Run a forecast to calculate evaluation metrics.</p>
+        <div class="chart-box" style="margin-top:12px"><canvas id="evaluationChart"></canvas></div>
+        <p class="small-note">Lower MAE and RMSE indicate smaller prediction errors on the holdout observations.</p>
+      </div>
+      <div class="status" id="evaluationStatus" role="status"></div>
+    </section>
+
+    <section class="section" id="report">
+      <div class="section-head">
+        <div><h2>6. Insights &amp; Report</h2><p>Review findings, data coverage, actual values and forecasts.</p></div>
+        <button class="btn" id="downloadReportBtn" type="button" disabled>Download Report</button>
+      </div>
+      <div class="grid two">
+        <div class="panel"><h3>Key Findings</h3><div id="keyFindings" class="muted">Complete trend analysis and forecasting to generate findings.</div></div>
+        <div class="panel"><h3>Dataset Source &amp; Coverage</h3><div id="datasetSource" class="muted">No dataset uploaded.</div></div>
+        <div class="panel"><h3>Actual Historical Data</h3><div class="table-wrap" id="actualTable"><div class="empty">No historical data yet.</div></div></div>
+        <div class="panel"><h3>Predicted Values</h3><div class="table-wrap" id="predictedTable"><div class="empty">No forecast generated yet.</div></div></div>
+      </div>
+      <div class="panel">
+        <h3>Assumptions &amp; Limitations</h3>
+        <p class="muted">The forecast uses only patterns represented in the uploaded historical dataset. It compares a last-value baseline with a linear regression trend model. A small or incomplete dataset can produce unreliable estimates. Technology popularity indicators are not direct proof of commercial demand unless the dataset measures actual demand.</p>
+      </div>
+      <div class="status" id="reportStatus" role="status"></div>
+    </section>
+  </main>
+
+  <footer class="footer">TrendPredict AI · AI-Based Technology Trend &amp; Demand Prediction System · BASIXERA TECH Internship Project</footer>
+
+<script>
+  const state = {
+    fileId: null,
+    fileName: '',
+    summary: null,
+    clean: null,
+    analysis: null,
+    forecast: null,
+    charts: {}
+  };
+
+  function showStatus(id, message, type) {
+    const el = document.getElementById(id);
+    el.textContent = message || '';
+    el.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function setLoading(id, loading) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('show', !!loading);
+  }
+
+  function serverCall(functionName, args, onSuccess, statusId) {
+    const runner = google.script.run
+      .withSuccessHandler(function(result) {
+        if (!result || result.success !== true) {
+          const message = result && result.message ? result.message : 'The server returned an unexpected response.';
+          if (statusId) showStatus(statusId, message, 'error');
+          return;
+        }
+        onSuccess(result);
+      })
+      .withFailureHandler(function(error) {
+        if (statusId) showStatus(statusId, error && error.message ? error.message : String(error), 'error');
+      });
+    runner[functionName].apply(runner, args);
+  }
+
+  function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderTable(containerId, headers, rows) {
+    const target = document.getElementById(containerId);
+    if (!rows || !rows.length) {
+      target.innerHTML = '<div class="empty">No records available.</div>';
+      return;
+    }
+    let html = '<table><thead><tr>' + headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr></thead><tbody>';
+    rows.forEach(row => {
+      html += '<tr>' + row.map(value => '<td>' + escapeHtml(value) + '</td>').join('') + '</tr>';
+    });
+    html += '</tbody></table>';
+    target.innerHTML = html;
+  }
+
+  function updateSummary(summary) {
+    document.getElementById('totalRecords').textContent = summary.totalRecords;
+    document.getElementById('dateRange').textContent = summary.dateFrom + ' to ' + summary.dateTo;
+    document.getElementById('categoryCount').textContent = summary.categoryCount;
+    document.getElementById('categoryNames').textContent = summary.categories.join(', ');
+    document.getElementById('datasetSource').innerHTML =
+      '<p><b>Source file:</b> ' + escapeHtml(summary.fileName) + '</p>' +
+      '<p><b>Date coverage:</b> ' + escapeHtml(summary.dateFrom) + ' to ' + escapeHtml(summary.dateTo) + '</p>' +
+      '<p><b>Categories:</b> ' + escapeHtml(summary.categories.join(', ')) + '</p>' +
+      '<p><b>Rows:</b> ' + summary.totalRecords + '</p>';
+  }
+
+  document.getElementById('csvFileInput').addEventListener('change', function() {
+    const file = this.files && this.files[0];
+    document.getElementById('selectedFileName').textContent = file ? file.name : 'No file selected.';
+  });
+
+  document.getElementById('uploadBtn').addEventListener('click', function() {
+    const input = document.getElementById('csvFileInput');
+    const file = input.files && input.files[0];
+    if (!file) {
+      showStatus('uploadStatus', 'Please select a CSV file first.', 'error');
+      return;
+    }
+    if (!/\.csv$/i.test(file.name)) {
+      showStatus('uploadStatus', 'Only CSV files are supported.', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showStatus('uploadStatus', 'The CSV file must be 5 MB or smaller.', 'error');
+      return;
+    }
+
+    setLoading('uploadLoading', true);
+    document.getElementById('uploadBtn').disabled = true;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      serverCall('uploadDataset', [file.name, String(event.target.result || '')], function(result) {
+        state.fileId = result.fileId;
+        state.fileName = file.name;
+        state.summary = result.summary;
+        state.clean = null;
+        state.analysis = null;
+        state.forecast = null;
+
+        updateSummary(result.summary);
+        renderTable('rawPreview', ['Date', 'Category', 'Demand Index', 'Volume'], (result.preview || []).map(r => [r.date, r.category, r.demand, r.volume]));
+        document.getElementById('cleanBtn').disabled = false;
+        document.getElementById('analyseBtn').disabled = true;
+        document.getElementById('forecastBtn').disabled = true;
+        document.getElementById('downloadReportBtn').disabled = true;
+        showStatus('uploadStatus', 'Dataset uploaded to Google Drive and validated successfully.', 'success');
+        showStatus('cleanStatus', '');
+        showStatus('analysisStatus', '');
+        showStatus('forecastStatus', '');
+        showStatus('evaluationStatus', '');
+        showStatus('reportStatus', '');
+      }, 'uploadStatus');
+      setLoading('uploadLoading', false);
+      document.getElementById('uploadBtn').disabled = false;
+    };
+    reader.onerror = function() {
+      setLoading('uploadLoading', false);
+      document.getElementById('uploadBtn').disabled = false;
+      showStatus('uploadStatus', 'Could not read the selected file.', 'error');
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('cleanBtn').addEventListener('click', function() {
+    if (!state.fileId) return;
+    this.disabled = true;
+    serverCall('cleanDataset', [state.fileId], function(result) {
+      state.clean = result;
+      document.getElementById('missingCount').textContent = result.stats.missingCells;
+      document.getElementById('duplicateCount').textContent = result.stats.duplicatesRemoved;
+      document.getElementById('cleanedCount').textContent = result.cleanedRows;
+      renderTable('cleanPreview', ['Date', 'Category', 'Demand Index', 'Volume'], result.preview.map(r => [r.date, r.category, r.demand, r.volume]));
+      showStatus('cleanStatus',
+        'Cleaning complete. ' + result.stats.droppedRows + ' rows dropped; ' +
+        result.stats.imputedDemand + ' missing demand value(s) imputed; ' +
+        result.stats.duplicatesRemoved + ' exact duplicate(s) removed.',
+        'success'
+      );
+      document.getElementById('analyseBtn').disabled = false;
+    }, 'cleanStatus');
+    this.disabled = false;
+  });
+
+  document.getElementById('analyseBtn').addEventListener('click', function() {
+    if (!state.fileId) return;
+    const btn = this;
+    btn.disabled = true;
+    serverCall('analyzeTrends', [state.fileId], function(result) {
+      state.analysis = result;
+      const trendSelect = document.getElementById('trendCategory');
+      const forecastSelect = document.getElementById('forecastCategory');
+      trendSelect.innerHTML = '';
+      forecastSelect.innerHTML = '';
+      result.categories.forEach(category => {
+        trendSelect.add(new Option(category, category));
+        forecastSelect.add(new Option(category, category));
+      });
+      trendSelect.disabled = false;
+      forecastSelect.disabled = false;
+      document.getElementById('forecastBtn').disabled = false;
+
+      renderTrendsTable(result.trends);
+      drawTrendChart();
+      const increasing = result.trends.filter(t => t.direction === 'Increasing').length;
+      const decreasing = result.trends.filter(t => t.direction === 'Decreasing').length;
+      const stable = result.trends.filter(t => t.direction === 'Stable').length;
+      document.getElementById('keyFindings').innerHTML =
+        '<p><b>Categories analysed:</b> ' + result.categories.length + '</p>' +
+        '<p><b>Increasing:</b> ' + increasing + '</p>' +
+        '<p><b>Decreasing:</b> ' + decreasing + '</p>' +
+        '<p><b>Stable:</b> ' + stable + '</p>' +
+        '<p><b>Monthly observations:</b> ' + result.monthlyRecordCount + '</p>';
+      showStatus('analysisStatus', 'Historical trend analysis completed using the cleaned monthly dataset.', 'success');
+      document.getElementById('downloadReportBtn').disabled = false;
+    }, 'analysisStatus');
+    btn.disabled = false;
+  });
+
+  function renderTrendsTable(trends) {
+    renderTable('trendTable', ['Category', 'Direction', 'Change from first to latest (%)', 'Monthly observations', 'Latest value'],
+      trends.map(t => [t.category, t.direction, t.percentChange, t.observations, t.latestValue]));
+  }
+
+  document.getElementById('trendCategory').addEventListener('change', drawTrendChart);
+
+  function drawTrendChart() {
+    if (!state.analysis) return;
+    const category = document.getElementById('trendCategory').value;
+    const points = state.analysis.series[category] || [];
+    drawChart('trendChart', {
+      type: 'line',
+      data: {
+        labels: points.map(p => p.date),
+        datasets: [{
+          label: category + ' · Historical monthly average',
+          data: points.map(p => p.value),
+          borderColor: '#246b9a',
+          backgroundColor: 'rgba(36,107,154,.12)',
+          fill: true,
+          tension: .25
+        }]
+      },
+      options: chartOptions('Demand Index')
+    });
+  }
+
+  document.getElementById('forecastBtn').addEventListener('click', function() {
+    if (!state.fileId || !state.analysis) return;
+    const btn = this;
+    btn.disabled = true;
+    setLoading('forecastLoading', true);
+    const category = document.getElementById('forecastCategory').value;
+    const horizon = Number(document.getElementById('forecastHorizon').value);
+
+    serverCall('runForecast', [state.fileId, category, horizon], function(result) {
+      state.forecast = result;
+      drawForecastChart(result);
+      renderTable('forecastTable', ['Future Month', 'Estimated Index'], result.forecast.map(p => [p.date, p.value]));
+      document.getElementById('baselineMetrics').textContent = result.baseline.mae + ' / ' + result.baseline.rmse;
+      document.getElementById('regressionMetrics').textContent = result.regression.mae + ' / ' + result.regression.rmse;
+      document.getElementById('bestModel').innerHTML =
+        '<b>Selected model: ' + escapeHtml(result.selectedModel) + '</b><br>' +
+        result.trainObservations + ' training observations and ' + result.testObservations +
+        ' chronological holdout observation(s).<br>' + escapeHtml(result.methodNote);
+      drawEvaluationChart(result);
+      renderTable('actualTable', ['Month', 'Actual Demand Index'], result.historical.map(p => [p.date, p.value]));
+      renderTable('predictedTable', ['Month', 'Predicted Demand Index'], result.forecast.map(p => [p.date, p.value]));
+      showStatus('forecastStatus', 'Forecast completed for ' + category + ' over ' + horizon + ' month(s).', 'success');
+      showStatus('evaluationStatus', 'Model evaluation completed. Lower MAE and RMSE indicate lower holdout error.', 'success');
+      document.getElementById('downloadReportBtn').disabled = false;
+    }, 'forecastStatus');
+
+    setLoading('forecastLoading', false);
+    btn.disabled = false;
+  });
+
+  function drawForecastChart(result) {
+    const hist = result.historical;
+    const forecast = result.forecast;
+    const labels = hist.map(p => p.date).concat(forecast.map(p => p.date));
+    const actualData = hist.map(p => p.value).concat(new Array(forecast.length).fill(null));
+    const predictedData = new Array(Math.max(0, hist.length - 1)).fill(null)
+      .concat([hist[hist.length - 1].value])
+      .concat(forecast.map(p => p.value));
+
+    drawChart('forecastChart', {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          { label: 'Historical actual', data: actualData, borderColor: '#17324d', backgroundColor: 'rgba(23,50,77,.08)', tension: .2 },
+          { label: 'Predicted', data: predictedData, borderColor: '#2c91cb', borderDash: [7, 5], backgroundColor: 'rgba(44,145,203,.08)', tension: .2 }
+        ]
+      },
+      options: chartOptions('Demand Index')
+    });
+  }
+
+  function drawEvaluationChart(result) {
+    drawChart('evaluationChart', {
+      type: 'bar',
+      data: {
+        labels: ['MAE', 'RMSE'],
+        datasets: [
+          { label: 'Naive Baseline', data: [result.baseline.mae, result.baseline.rmse], backgroundColor: '#9aadc0' },
+          { label: 'Linear Regression', data: [result.regression.mae, result.regression.rmse], backgroundColor: '#246b9a' }
+        ]
+      },
+      options: chartOptions('Error')
+    });
+  }
+
+  function drawChart(canvasId, config) {
+    if (state.charts[canvasId]) state.charts[canvasId].destroy();
+    const canvas = document.getElementById(canvasId);
+    if (typeof Chart === 'undefined') {
+      canvas.parentElement.innerHTML = '<div class="empty">Chart library could not be loaded. Tables still show the results.</div>';
+      return;
+    }
+    state.charts[canvasId] = new Chart(canvas, config);
+  }
+
+  function chartOptions(yTitle) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        x: { ticks: { maxRotation: 45, minRotation: 0 } },
+        y: { beginAtZero: false, title: { display: true, text: yTitle } }
+      }
+    };
+  }
+
+  document.getElementById('downloadReportBtn').addEventListener('click', function() {
+    if (!state.summary || !state.analysis) return;
+    const report = [];
+    report.push('TrendPredict AI - Technology Trend Analysis Report');
+    report.push('Source file: ' + state.summary.fileName);
+    report.push('Date coverage: ' + state.summary.dateFrom + ' to ' + state.summary.dateTo);
+    report.push('Total records: ' + state.summary.totalRecords);
+    report.push('Categories: ' + state.summary.categories.join(', '));
+    report.push('');
+    report.push('TREND CLASSIFICATION');
+    state.analysis.trends.forEach(t => report.push(
+      t.category + ': ' + t.direction + ' (' + t.percentChange + '% change; ' + t.observations + ' monthly observations)'
+    ));
+    if (state.clean) {
+      report.push('');
+      report.push('PREPROCESSING');
+      report.push(JSON.stringify(state.clean.stats));
+    }
+    if (state.forecast) {
+      report.push('');
+      report.push('FORECAST: ' + state.forecast.category);
+      report.push('Horizon: ' + state.forecast.horizon + ' months');
+      report.push('Selected model: ' + state.forecast.selectedModel);
+      report.push('Baseline MAE: ' + state.forecast.baseline.mae + '; RMSE: ' + state.forecast.baseline.rmse);
+      report.push('Linear Regression MAE: ' + state.forecast.regression.mae + '; RMSE: ' + state.forecast.regression.rmse);
+      report.push('Future estimates:');
+      state.forecast.forecast.forEach(p => report.push(p.date + ': ' + p.value));
+      report.push(state.forecast.limitation);
+    }
+    report.push('');
+    report.push('Limitations');
+    report.push('Forecasts are estimates based on historical data in the uploaded dataset. Trend indicators do not prove commercial demand unless the source dataset measures demand.');
+    report.push('Model evaluation uses a chronological holdout. Results depend on dataset quality, coverage and the number of observations.');
+
+    const blob = new Blob([report.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'TrendPredict_AI_Report.txt';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showStatus('reportStatus', 'Report downloaded.', 'success');
+  });
+</script>
+</body>
+</html>
